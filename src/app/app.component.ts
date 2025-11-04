@@ -1,7 +1,9 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { EmpAddEditComponent } from './emp-add-edit/emp-add-edit.component';
-import { EmployeeService } from './services/employee.service';
+// IMPORTANTE: Cambia esto por tu componente de formulario de Todo
+import { TodoAddEditComponent } from './todo-add-edit/todo-add-edit.component'; 
+// IMPORTANTE: Cambia esto por tu servicio de Todo
+import { TodoService } from './services/todo.service'; 
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -13,18 +15,15 @@ import { CoreService } from './core/core.service';
   styleUrls: ['./app.component.scss'],
 })
 export class AppComponent implements OnInit {
+  // Columnas actualizadas para la data de 'Todo'
   displayedColumns: string[] = [
     'id',
-    'firstName',
-    'lastName',
-    'email',
-    'dob',
-    'gender',
-    'education',
-    'company',
-    'experience',
-    'package',
-    'action',
+    'title',
+    'description',
+    'isCompleted',
+    'priority',
+    'dueAt',
+    'action', // Columna de acciones (editar/borrar)
   ];
   dataSource!: MatTableDataSource<any>;
 
@@ -33,31 +32,32 @@ export class AppComponent implements OnInit {
 
   constructor(
     private _dialog: MatDialog,
-    private _empService: EmployeeService,
+    private _todoService: TodoService, // Servicio actualizado
     private _coreService: CoreService
   ) {}
 
   ngOnInit(): void {
-    this.getEmployeeList();
+    this.getTodoList(); // Método actualizado
   }
 
-  openAddEditEmpForm() {
-    const dialogRef = this._dialog.open(EmpAddEditComponent);
+  openAddEditTodoForm() { // Método actualizado
+    const dialogRef = this._dialog.open(TodoAddEditComponent); // Componente actualizado
     dialogRef.afterClosed().subscribe({
       next: (val) => {
         if (val) {
-          this.getEmployeeList();
+          this.getTodoList();
         }
       },
     });
   }
 
-  getEmployeeList() {
-    this._empService.getEmployeeList().subscribe({
+  getTodoList() { // Método actualizado
+    this._todoService.getTodoList().subscribe({ // Servicio y método actualizado
       next: (res) => {
-        this.dataSource = new MatTableDataSource(res);
+        // Asumiendo que la lista de Todos viene dentro de la propiedad 'data'
+        this.dataSource = new MatTableDataSource(res.data); 
         this.dataSource.sort = this.sort;
-        this.dataSource.paginator = this.paginator;
+        this.dataSource.paginator = this.paginator;        
       },
       error: console.log,
     });
@@ -72,25 +72,25 @@ export class AppComponent implements OnInit {
     }
   }
 
-  deleteEmployee(id: number) {
-    this._empService.deleteEmployee(id).subscribe({
+  deleteTodo(id: number) { // Método actualizado
+    this._todoService.deleteTodo(id).subscribe({ // Servicio y método actualizado
       next: (res) => {
-        this._coreService.openSnackBar('Employee deleted!', 'done');
-        this.getEmployeeList();
+        this._coreService.openSnackBar('Todo deleted!', 'done'); // Mensaje actualizado
+        this.getTodoList();
       },
       error: console.log,
     });
   }
 
   openEditForm(data: any) {
-    const dialogRef = this._dialog.open(EmpAddEditComponent, {
+    const dialogRef = this._dialog.open(TodoAddEditComponent, { // Componente actualizado
       data,
     });
 
     dialogRef.afterClosed().subscribe({
       next: (val) => {
         if (val) {
-          this.getEmployeeList();
+          this.getTodoList();
         }
       },
     });

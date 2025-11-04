@@ -1,0 +1,62 @@
+<div mat-dialog-title>
+    <!-- Título actualizado -->
+    <h1>Todo Form</h1>
+</div>
+<!-- Form group actualizado -->
+<form [formGroup]="todoForm" (ngSubmit)="onFormSubmit()">
+    <div mat-dialog-content class="content">
+        
+        <!-- Fila para Título (Obligatorio) -->
+        <div class="row">
+            <mat-form-field appearance="outline">
+                <mat-label>Title</mat-label>
+                <input matInput type="text" placeholder="Ex. Buy groceries" formControlName="title" required>
+            </mat-form-field>
+        </div>
+
+        <!-- Fila para Descripción -->
+        <div class="row">
+            <mat-form-field appearance="outline">
+                <mat-label>Description</mat-label>
+                <!-- Usamos textarea para descripciones más largas -->
+                <textarea matInput placeholder="Ex. Milk, eggs, bread..." formControlName="description"></textarea>
+            </mat-form-field>
+        </div>
+
+        <div class="row">
+            <!-- Campo para Prioridad (Dropdown) -->
+            <mat-form-field appearance="outline">
+                <mat-label>Priority</mat-label>
+                <mat-select formControlName="priority">
+                    <mat-option *ngFor="let p of priorities" [value]="p.value">
+                        {{p.viewValue}}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <!-- Campo para Fecha de Vencimiento (Datepicker) -->
+            <mat-form-field appearance="outline">
+                <mat-label>Due Date</mat-label>
+                <input matInput [matDatepicker]="picker" formControlName="dueAt">
+                <mat-hint>MM/DD/YYYY</mat-hint>
+                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
+        </div>
+
+        <div class="row">
+
+            
+            <!-- Campo para 'isCompleted' (Checkbox) -->
+            <mat-checkbox formControlName="isCompleted" color="primary">
+                Is this task completed?
+            </mat-checkbox>
+        </div>
+
+    </div>
+    <div mat-dialog-actions class="action">
+        <button mat-raised-button type="button" [mat-dialog-close]="false">Cancel</button>
+        <!-- La lógica de 'Update'/'Save' se mantiene igual y funciona perfecto -->
+        <button mat-raised-button color="primary" type="submit">{{data ? 'Update': 'Save'}}</button>
+    </div>
+</form>
